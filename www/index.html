@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15523a">
+  <link rel="icon" href="data:,">
+  <title>কার্টুন রেট ক্যালকুলেটর</title>
+  <style>
+    :root {
+      --bg:#f4f1ea; --card:#fff; --ink:#1f2a24; --muted:#6b756e;
+      --line:#dcd6c8; --brand:#1f6f4a; --brand-d:#15523a;
+      --accent:#c9822b; --ok:#2e9e5b; --warn:#b3261e;
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+    html, body {
+      margin:0; background:var(--bg); color:var(--ink);
+      font-family:"Noto Sans Bengali","Kalpurush","Siyam Rupali",system-ui,-apple-system,"Segoe UI",sans-serif;
+      font-size:16px; line-height:1.45;
+    }
+    #app { max-width:560px; margin:0 auto; padding:0 14px 40px }
+    h1 { font-size:20px; margin:0 }
+    h2 { font-size:17px; margin:0 0 10px }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0 }
+    .hdr { display:flex; align-items:center; justify-content:space-between; padding:12px 0 4px }
+    .hdr small { color:var(--muted); display:block; font-size:13px }
+    .icon-btn { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:18px; cursor:pointer }
+    .ticker { overflow:hidden; background:var(--brand-d); color:#fff; border-radius:0 0 12px 12px; margin:0 -14px; white-space:nowrap }
+    .ticker .track { display:inline-flex; animation:slide 28s linear infinite; will-change:transform }
+    .ticker .item { padding:9px 26px; font-size:14px }
+    .ticker .item b { color:#ffd88a }
+    .ticker .upd { color:#9be3b6; font-size:12px; margin-left:6px }
+    @keyframes slide { from { transform:translateX(-50%) } to { transform:translateX(0) } }
+    label.f { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px }
+    input[type=text], input[type=number], input[type=tel], select {
+      width:100%; padding:12px; border:1px solid var(--line); border-radius:10px;
+      font-size:16px; background:#fff; color:var(--ink); font-family:inherit;
+    }
+    input:focus, select:focus { outline:2px solid var(--brand); border-color:var(--brand) }
+    .row { display:flex; gap:8px }
+    .row>* { flex:1 }
+    .btn { display:block; width:100%; padding:14px; border:0; border-radius:12px;
+      background:var(--brand); color:#fff; font-size:17px; font-weight:600;
+      cursor:pointer; font-family:inherit; margin-top:12px;
+    }
+    .btn:active { background:var(--brand-d) }
+    .btn.sec { background:#fff; color:var(--brand); border:1.5px solid var(--brand) }
+    .btn[disabled] { opacity:.45 }
+    .bigopt { display:block; width:100%; text-align:left; background:#fff;
+      border:1.5px solid var(--line); border-radius:12px; padding:14px;
+      margin-top:10px; cursor:pointer; font-family:inherit; font-size:17px; color:var(--ink);
+    }
+    .bigopt span { display:block; font-size:13px; color:var(--muted); margin-top:3px; font-weight:400 }
+    .bigopt.on { border-color:var(--ok); background:#eaf7ef }
+    .unit { display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-top:6px; width:150px }
+    .unit button { flex:1; padding:9px; border:0; background:#fff; font-size:15px; cursor:pointer; font-family:inherit }
+    .unit button.on { background:var(--brand); color:#fff }
+    .plies { display:flex; gap:10px }
+    .ply { flex:1; border:1.5px solid var(--line); border-radius:12px; padding:12px 0;
+      text-align:center; font-size:22px; font-weight:700; background:#fff;
+      cursor:pointer; position:relative; font-family:inherit; color:var(--ink);
+    }
+    .ply i { display:block; font-style:normal; font-size:14px; font-weight:400; color:var(--muted); margin-top:2px }
+    .ply.on { background:var(--ok); border-color:var(--ok); color:#fff }
+    .ply.on i { color:#fff }
+    .paperrow { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line) }
+    .paperrow:last-child { border-bottom:0 }
+    .paperrow .nm { flex:1; font-size:16px }
+    .paperrow .nm small { color:var(--muted); font-size:12px }
+    .paperrow input { width:96px; text-align:right }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px }
+    .chip { border:1.5px solid var(--line); border-radius:999px; padding:9px 14px;
+      background:#fff; cursor:pointer; font-size:15px; font-family:inherit; color:var(--ink);
+    }
+    .chip.on { background:var(--ok); border-color:var(--ok); color:#fff }
+    .pickline { display:flex; align-items:center; justify-content:space-between;
+      padding:10px 12px; border:1.5px solid var(--line); border-radius:12px;
+      margin-top:10px; background:#fff;
+    }
+    .pickline.active { animation:blink 1s ease-in-out infinite; border-color:var(--accent) }
+    .pickline.done { border-color:var(--ok); background:#eaf7ef }
+    .pickline .tick { color:var(--ok); font-weight:800 }
+    @keyframes blink {
+      0%,100% { box-shadow:0 0 0 0 rgba(201,130,43,0) }
+      50% { box-shadow:0 0 0 4px rgba(201,130,43,.45) }
+    }
+    .result { background:#0f3d2a; color:#fff; border-radius:14px; padding:16px; margin:12px 0 }
+    .result .big { font-size:34px; font-weight:800; color:#ffd88a; margin:4px 0 }
+    .result table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px }
+    .result td { padding:4px 0; border-top:1px solid rgba(255,255,255,.15) }
+    .result td:last-child { text-align:right }
+    .err { color:var(--warn); font-size:14px; margin-top:8px }
+    .note { font-size:13px; color:var(--muted); margin-top:8px }
+    .center { text-align:center }
+    .q { font-size:20px; font-weight:700; margin:6px 0 12px }
+    .prog { height:6px; background:var(--line); border-radius:6px; overflow:hidden; margin-bottom:14px }
+    .prog div { height:100%; background:var(--brand) }
+    .perm { display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px dashed var(--line) }
+    .perm:last-of-type { border-bottom:0 }
+    .perm input { width:22px; height:22px }
+    a.lnk { color:var(--brand); text-decoration:underline; cursor:pointer }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- ডেটা ---------- */
+const PAPERS = [
+  {id:'makka', gsm:150, rate:55, bn:'মক্কা লাইনার', en:'Makka Liner'},
+  {id:'tanvir', gsm:150, rate:76, bn:'তানভীর লাইনার', en:'Tanvir Liner'},
+  {id:'ananta', gsm:150, rate:65, bn:'অনন্ত লাইনার', en:'Ananta Liner', tag:'YPM'},
+  {id:'media', gsm:120, rate:52, bn:'মিডিয়া পেপার', en:'Media Paper'},
+  {id:'white', gsm:180, rate:80, bn:'সাদা লাইনার', en:'White Liner'}
+];
+const FLUTE_GSM = 40;
+const FLUTES = {3:1, 5:2, 7:3};
+const LEN_DOUBLE_MAX = 55;
+const WH_DOUBLE_MAX = 48;
+const LEAD = 2;
+const DIVISOR = 1550;
+const DESIGNATIONS = {
+  bn:['ডিরেক্টর','ম্যানেজিং ডিরেক্টর','ম্যানেজার','জেনারেল ম্যানেজার','ফোরম্যান','সুপারভাইজার'],
+  en:['Director','Managing Director','Manager','General Manager','Foreman','Supervisor']
+};
+
+const T = {
+  bn:{
+    appName:'কার্টুন রেট ক্যালকুলেটর', langQ:'বাংলায় চালাতে চান না ইংলিশে?',
+    bnBtn:'বাংলা', enBtn:'English', permTitle:'অনুমতি দিন',
+    permNote:'অ্যাপ চালানোর জন্য এই তিনটা অনুমতি লাগবে।',
+    permContacts:'ফোনবুক', permStorage:'স্টোরেজ', permLocation:'লোকেশন',
+    allow:'অনুমতি দিয়ে এগিয়ে যান', signup:'সাইন আপ', login:'লগইন',
+    haveAcc:'আগে একাউন্ট খুলেছেন? লগইন করুন', noAcc:'নতুন একাউন্ট? সাইন আপ করুন',
+    company:'আপনার কোম্পানির নাম', address:'আপনার ঠিকানা', mobile:'আপনার মোবাইল নাম্বার',
+    person:'যিনি অ্যাপ চালাবেন তার নাম', desig:'পদবি', choose:'বাছুন',
+    fill:'সব ঘর পূরণ করুন', notFound:'এই নাম্বারে কোনো একাউন্ট পাওয়া যায়নি',
+    verifyTitle:'মোবাইল নাম্বার যাচাই', verifyTxt:'আপনার নাম্বারে একটা কোড পাঠানো হয়েছে। কোডটা লিখুন।',
+    demoCode:'ডেমো কোড',
+    demoNote:'(আসল এসএমএস পাঠাতে সার্ভার লাগে। এই ফাইলে কোডটা এখানেই দেখানো হচ্ছে।)',
+    code:'কোড', verify:'যাচাই করুন', wrongCode:'কোড মেলেনি',
+    ratesTitle:'এগুলোর রেট দিন', priceQ:(n)=>`${n}র দাম কত হবে?`,
+    next:'পরেরটা', finish:'শেষ করুন', perKg:'টাকা প্রতি কেজি',
+    pctQ:'আপনি কীভাবে শতাংশ ঠিক করতে চান?',
+    pct1:'আমি নিজে ঠিক করব', pct1n:'প্রতিটা হিসাবে আপনি নিজে শতাংশ লিখবেন',
+    pct2:'একটাই শতাংশ সব কার্টুনে', pct2n:'একবার লিখবেন, সব কার্টুনে সেটাই চলবে',
+    pct3:'অ্যাপ নিজে ঠিক করুক', pct3n:'কাগজের মোট খরচ দেখে অ্যাপ নিজেই শতাংশ বসাবে',
+    pctValue:'শতাংশ (যেমন 30, 35, 40)', confirm:'ঠিক আছে',
+    sizeH:'কার্টনের মাপটি এখানে লিখুন', len:'লম্বা', wid:'চওড়া', hei:'উচ্চতা',
+    plyH:'কার্টুন বক্সের প্লাই নির্বাচন করুন', paperH:'কার্টুনের কাগজের ধরন', rateBox:'রেট',
+    oneSide:'এক পাশ লাইনার', twoSide:'দুই পাশ লাইনার',
+    pickOne:'লাইনার কী হবে', topQ:'উপরের লাইনার কী হবে', botQ:'নিচের লাইনার কী হবে',
+    pctBox:'শতাংশ (শ্রমিক, বিদ্যুৎ, মুনাফা)',
+    resultH:'কার্টুন প্রতি দাম', fillAll:'মাপ, প্লাই ও লাইনার বাছুন, তারপর দাম দেখা যাবে।',
+    sheets:'শিটের সংখ্যা', sheetSize:'শিটের মাপ (ইঞ্চি)', gsmTot:'প্রতি শিটে জিএসএম',
+    perSheet:'প্রতি শিটের খরচ', paperCost:'মোট কাগজের খরচ', percent:'শতাংশ',
+    profit:'যোগ হলো', taka:'টাকা', settings:'সেটিংস', back:'পেছনে',
+    language:'ভাষা', pctMode:'শতাংশ ঠিক করার পদ্ধতি',
+    reset:'সব মুছে নতুন করে শুরু', resetQ:'সব তথ্য মুছে যাবে। নিশ্চিত?',
+    updated:'Updated', logout:'বের হন', part1:'১ পার্ট', part2:'২ পার্ট'
+  },
+  en:{
+    appName:'Carton Rate Calculator', langQ:'Do you want to use Bengali or English?',
+    bnBtn:'বাংলা', enBtn:'English', permTitle:'Permissions',
+    permNote:'The app needs these three permissions.',
+    permContacts:'Phone book', permStorage:'Storage', permLocation:'Location',
+    allow:'Allow and continue', signup:'Sign up', login:'Log in',
+    haveAcc:'Already have an account? Log in', noAcc:'New here? Sign up',
+    company:'Your company name', address:'Your address', mobile:'Your mobile number',
+    person:'Name of the person who runs the app', desig:'Designation', choose:'Choose',
+    fill:'Please fill in every field', notFound:'No account found for this number',
+    verifyTitle:'Verify your mobile number', verifyTxt:'A code was sent to your number. Type it below.',
+    demoCode:'Demo code',
+    demoNote:'(Sending a real SMS needs a server. In this file the code is shown here.)',
+    code:'Code', verify:'Verify', wrongCode:'Code does not match',
+    ratesTitle:'Give the rates of these', priceQ:(n)=>`What is the price of ${n}?`,
+    next:'Next', finish:'Finish', perKg:'Taka per kg',
+    pctQ:'How do you want to set the percent?',
+    pct1:'I will set it myself', pct1n:'You type the percent in every calculation',
+    pct2:'One percent for all cartons', pct2n:'Type it once and it is used for every carton',
+    pct3:'Let the app decide', pct3n:'The app picks the percent from the total paper cost',
+    pctValue:'Percent (for example 30, 35, 40)', confirm:'OK',
+    sizeH:'Enter the carton size here', len:'Length', wid:'Width', hei:'Height',
+    plyH:'Select the ply of the carton box', paperH:'Carton paper type', rateBox:'Rate',
+    oneSide:'One-side liner', twoSide:'Two-side liner',
+    pickOne:'Which liner', topQ:'Which is the top liner', botQ:'Which is the bottom liner',
+    pctBox:'Percent (labour, electricity, profit)',
+    resultH:'Price per carton', fillAll:'Enter the size, ply and liner to see the price.',
+    sheets:'Number of sheets', sheetSize:'Sheet size (inch)', gsmTot:'GSM per sheet',
+    perSheet:'Cost per sheet', paperCost:'Total paper cost', percent:'Percent',
+    profit:'Added', taka:'Taka', settings:'Settings', back:'Back',
+    language:'Language', pctMode:'How the percent is set',
+    reset:'Erase everything and start again', resetQ:'All data will be erased. Sure?',
+    updated:'Updated', logout:'Log out', part1:'1 part', part2:'2 parts'
+  }
+};
+
+const KEY='carton_rate_calculator_v1';
+const defaults=()=>({
+  step:'lang', lang:'bn', perms:{contacts:true,storage:true,location:true},
+  account:null, rates:Object.fromEntries(PAPERS.map(p=>[p.id,p.rate])), updated:{},
+  pctMode:3, fixedPct:35, setupDone:false
+});
+let S;
+try { S=Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||'{}')); }
+catch(e) { S=defaults(); }
+if(S.setupDone) S.step='main';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const L=()=>T[S.lang];
+const pName=p=>S.lang==='bn'?p.bn:p.en;
+const pLabel=p=>pName(p)+(p.tag?` (${p.tag})`:'');
+const $=(s,el=document)=>el.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toLocaleDateString('en-GB');
+
+let I={unit:'in',l:'',w:'',h:'',ply:null,mode:null,a:null,b:null,pct:''};
+let tmp={code:'',signup:true,rateIdx:0,pctChoice:null};
+
+function evenRule(x){
+  const c=Math.ceil(x);
+  if(c%2===1) return c+1;
+  if(x===c) return c+2;
+  return c;
+}
+function toInch(v){const n=parseFloat(v);if(isNaN(n))return NaN;return I.unit==='cm'?n/2.54:n;}
+function sheetPlan(l,w,h){
+  const lenSum=l+w, whSheet=evenRule(w+h), lenDoubled=2*lenSum+LEAD;
+  if(lenDoubled<=LEN_DOUBLE_MAX)return{sheets:1,len:lenDoubled,wid:whSheet,how:'len'};
+  const whDoubled=2*whSheet;
+  if(whDoubled<=WH_DOUBLE_MAX)return{sheets:1,len:lenSum+LEAD,wid:whDoubled,how:'wh'};
+  return{sheets:2,len:lenSum+LEAD,wid:whSheet,how:'two'};
+}
+function autoPct(cost){if(cost<=50)return 45;if(cost<=70)return 40;return 35;}
+function calc(){
+  const l=toInch(I.l),w=toInch(I.w),h=toInch(I.h);
+  if([l,w,h].some(x=>isNaN(x)||x<=0)||!I.ply||!I.mode)return null;
+  const liners=I.mode==='one'?[I.a]:[I.a,I.b];
+  if(liners.some(x=>!x))return null;
+  const plan=sheetPlan(l,w,h),area=plan.len*plan.wid;
+  const rate=id=>Number(S.rates[id])||0;
+  const P=id=>PAPERS.find(p=>p.id===id);
+  let linerPart=0,linerGsm=0;
+  liners.forEach(id=>{
+    linerPart+=area*P(id).gsm/DIVISOR*rate(id)/1000;
+    linerGsm+=P(id).gsm;
+  });
+  const mediaLayers=I.ply-liners.length;
+  const mediaGsm=mediaLayers*P('media').gsm+FLUTES[I.ply]*FLUTE_GSM;
+  const mediaPart=area*mediaGsm/DIVISOR*rate('media')/1000;
+  const perSheet=linerPart+mediaPart,paperCost=perSheet*plan.sheets;
+  let pct;
+  if(S.pctMode===1)pct=parseFloat(I.pct);
+  else if(S.pctMode===2)pct=Number(S.fixedPct);
+  else pct=autoPct(paperCost);
+  if(isNaN(pct))pct=null;
+  const final=pct===null?null:paperCost*(1+pct/100);
+  return{plan,linerGsm,mediaGsm,totalGsm:linerGsm+mediaGsm,perSheet,paperCost,pct,final};
+}
+function tickerHTML(){
+  const item=p=>{
+    const u=S.updated[p.id];
+    return`<span class="item"><b>${esc(pLabel(p))}</b> · ${p.gsm} GSM · ৳${S.rates[p.id]}/kg${u?`<span class="upd">Updated: ${esc(u)}</span>`:''}</span>`;
+  };
+  const one=PAPERS.map(item).join('');
+  return`<div class="ticker"><div class="track">${one}${one}${one}${one}</div></div>`;
+}
+
+const app=$('#app');
+function go(step){S.step=step;save();render();window.scrollTo(0,0);}
+function render(){
+  document.documentElement.lang=S.lang==='bn'?'bn':'en';
+  document.title=L().appName;
+  const fn={lang:vLang,perm:vPerm,auth:vAuth,verify:vVerify,rates:vRates,percent:vPercent,main:vMain,settings:vSettings}[S.step];
+  fn();
+}
+function vLang(){
+  app.innerHTML=`
+    <div class="card center" style="margin-top:40px">
+      <h1 style="margin-bottom:6px">${T.bn.appName}</h1>
+      <div class="note" style="margin-top:0">${T.en.appName}</div>
+      <div class="q" style="margin-top:22px">${T.bn.langQ}</div>
+      <button class="btn" id="bn">${T.bn.bnBtn}</button>
+      <button class="btn sec" id="en">${T.en.enBtn}</button>
+    </div>`;
+  $('#bn').onclick=()=>{S.lang='bn';go('perm');};
+  $('#en').onclick=()=>{S.lang='en';go('perm');};
+}
+function vPerm(){
+  const t=L();
+  app.innerHTML=`
+    <div class="card" style="margin-top:30px">
+      <h2>${t.permTitle}</h2><div class="note" style="margin:0 0 6px">${t.permNote}</div>
+      <label class="perm"><input type="checkbox" checked disabled> ${t.permContacts}</label>
+      <label class="perm"><input type="checkbox" checked disabled> ${t.permStorage}</label>
+      <label class="perm"><input type="checkbox" checked disabled> ${t.permLocation}</label>
+      <button class="btn" id="ok">${t.allow}</button>
+    </div>`;
+  $('#ok').onclick=()=>{try{if(navigator.geolocation)navigator.geolocation.getCurrentPosition(()=>{},()=>{});}catch(e){}go('auth');};
+}
+function vAuth(){
+  const t=L(),signup=tmp.signup&&!S.account?true:tmp.signup;
+  const des=DESIGNATIONS[S.lang].map(d=>`<option>${d}</option>`).join('');
+  app.innerHTML=`
+    <div class="card" style="margin-top:30px">
+      <h2>${signup?t.signup:t.login}</h2>
+      ${signup?`
+        <label class="f">${t.company}</label><input type="text" id="co">
+        <label class="f">${t.address}</label><input type="text" id="ad">
+        <label class="f">${t.mobile}</label><input type="tel" id="mo" inputmode="numeric">
+        <label class="f">${t.person}</label><input type="text" id="pn">
+        <label class="f">${t.desig}</label><select id="ds"><option value="">${t.choose}</option>${des}</select>
+      `:`<label class="f">${t.mobile}</label><input type="tel" id="mo" inputmode="numeric">`}
+      <div class="err" id="er"></div>
+      <button class="btn" id="go">${signup?t.signup:t.login}</button>
+      <div class="center note"><a class="lnk" id="sw">${signup?t.haveAcc:t.noAcc}</a></div>
+    </div>`;
+  $('#sw').onclick=()=>{tmp.signup=!signup;vAuth();};
+  $('#go').onclick=()=>{
+    const mo=$('#mo').value.trim();
+    if(signup){
+      const acc={company:$('#co').value.trim(),address:$('#ad').value.trim(),mobile:mo,person:$('#pn').value.trim(),desig:$('#ds').value};
+      if(Object.values(acc).some(v=>!v)){ $('#er').textContent=t.fill;return;}
+      tmp.pending=acc;
+    }else{
+      if(!S.account||S.account.mobile!==mo){$('#er').textContent=t.notFound;return;}
+      tmp.pending=S.account;
+    }
+    tmp.code=String(Math.floor(1000+Math.random()*9000));
+    go('verify');
+  };
+}
+function vVerify(){
+  const t=L();
+  app.innerHTML=`
+    <div class="card" style="margin-top:30px">
+      <h2>${t.verifyTitle}</h2><div>${t.verifyTxt}</div>
+      <div class="note"><b>${t.demoCode}: ${tmp.code}</b><br>${t.demoNote}</div>
+      <label class="f">${t.code}</label><input type="tel" id="cd" inputmode="numeric" maxlength="4">
+      <div class="err" id="er"></div><button class="btn" id="go">${t.verify}</button>
+    </div>`;
+  $('#go').onclick=()=>{
+    if($('#cd').value.trim()!==tmp.code){$('#er').textContent=t.wrongCode;return;}
+    S.account=tmp.pending;tmp.rateIdx=0;
+    if(S.setupDone)go('main');else go('rates');
+  };
+}
+function vRates(){
+  const t=L(),i=tmp.rateIdx,p=PAPERS[i],last=i===PAPERS.length-1;
+  app.innerHTML=`
+    <div class="card" style="margin-top:30px">
+      <h2>${t.ratesTitle}</h2>
+      <div class="prog"><div style="width:${(i/PAPERS.length)*100}%"></div></div>
+      <div class="q">${t.priceQ(esc(pLabel(p)))}</div>
+      <input type="number" id="rt" inputmode="decimal" step="0.01" placeholder="${t.perKg}">
+      <div class="note">${i+1} / ${PAPERS.length}</div><div class="err" id="er"></div>
+      <button class="btn" id="go">${last?t.finish:t.next}</button>
+    </div>`;
+  $('#rt').focus();
+  $('#go').onclick=()=>{
+    const v=parseFloat($('#rt').value);
+    if(isNaN(v)||v<=0){$('#er').textContent=t.fill;return;}
+    S.rates[p.id]=v;save();
+    if(last)go('percent');else{tmp.rateIdx++;vRates();}
+  };
+}
+function vPercent(){
+  const t=L(),c=tmp.pctChoice;
+  app.innerHTML=`
+    <div class="card" style="margin-top:30px">
+      <h2>${t.pctQ}</h2>
+      <button class="bigopt ${c===1?'on':''}" data-m="1">${t.pct1}<span>${t.pct1n}</span></button>
+      <button class="bigopt ${c===2?'on':''}" data-m="2">${t.pct2}<span>${t.pct2n}</span></button>
+      <button class="bigopt ${c===3?'on':''}" data-m="3">${t.pct3}<span>${t.pct3n}</span></button>
+      ${c===2?`<label class="f">${t.pctValue}</label><input type="number" id="fp" inputmode="decimal" value="${S.fixedPct}"><button class="btn" id="ok">${t.confirm}</button>`:''}
+    </div>`;
+  document.querySelectorAll('.bigopt').forEach(b=>b.onclick=()=>{
+    const m=+b.dataset.m;tmp.pctChoice=m;
+    if(m===2)vPercent();else{S.pctMode=m;S.setupDone=true;go('main');}
+  });
+  const ok=$('#ok');
+  if(ok)ok.onclick=()=>{
+    const v=parseFloat($('#fp').value);
+    if(isNaN(v)||v<0)return;
+    S.fixedPct=v;S.pctMode=2;S.setupDone=true;go('main');
+  };
+}
+function vMain(){
+  const t=L();
+  const unitBtns=`<div class="unit"><button data-u="in" class="${I.unit==='in'?'on':''}">IN</button><button data-u="cm" class="${I.unit==='cm'?'on':''}">CM</button></div>`;
+  const plies=[3,5,7].map(n=>`<button class="ply ${I.ply===n?'on':''}" data-p="${n}">${n}<i>${I.ply===n?'✔':'☐'}</i></button>`).join('');
+  const paperRows=PAPERS.map(p=>`
+    <div class="paperrow"><div class="nm">${esc(pName(p))}${p.tag?` <small>(${p.tag})</small>`:''}</div>
+    <input type="number" inputmode="decimal" step="0.01" data-r="${p.id}" value="${S.rates[p.id]}" aria-label="${t.rateBox}"></div>`).join('');
+  app.innerHTML=`
+    ${tickerHTML()}
+    <div class="hdr"><div><h1>${t.appName}</h1><small>${esc(S.account?S.account.company:'')}</small></div>
+      <button class="icon-btn" id="gear" aria-label="${t.settings}">⚙</button></div>
+    <div class="card"><h2>${t.sizeH}</h2><div class="row">
+      <div><label class="f">${t.len}</label><input type="number" inputmode="decimal" step="any" id="l" value="${esc(I.l)}"></div>
+      <div><label class="f">${t.wid}</label><input type="number" inputmode="decimal" step="any" id="w" value="${esc(I.w)}"></div>
+      <div><label class="f">${t.hei}</label><input type="number" inputmode="decimal" step="any" id="h" value="${esc(I.h)}"></div>
+    </div>${unitBtns}</div>
+    <div class="card"><h2>${t.plyH}</h2><div class="plies">${plies}</div></div>
+    <div class="card"><h2>${t.paperH}</h2>${paperRows}<div id="linerBox"></div></div>
+    <div class="card" id="pctCard" style="display:${S.pctMode===1?'block':'none'}">
+      <label class="f" style="margin-top:0">${t.pctBox}</label><input type="number" inputmode="decimal" step="any" id="pct" value="${esc(I.pct)}">
+    </div><div id="out"></div>`;
+  $('#gear').onclick=()=>go('settings');
+  ['l','w','h'].forEach(id=>$('#'+id).oninput=e=>{I[id]=e.target.value;showResult();});
+  const pc=$('#pct');if(pc)pc.oninput=e=>{I.pct=e.target.value;showResult();};
+  document.querySelectorAll('.unit button').forEach(b=>b.onclick=()=>{I.unit=b.dataset.u;vMain();});
+  document.querySelectorAll('.ply').forEach(b=>b.onclick=()=>{I.ply=+b.dataset.p;vMain();});
+  document.querySelectorAll('[data-r]').forEach(inp=>inp.onchange=e=>{
+    const id=inp.dataset.r,v=parseFloat(e.target.value);
+    if(isNaN(v)||v<=0){e.target.value=S.rates[id];return;}
+    S.rates[id]=v;S.updated[id]=`${today()} ${v}`;save();
+    $('.ticker').outerHTML=tickerHTML();showResult();
+  });
+  renderLiner();showResult();
+}
+function renderLiner(){
+  const t=L(),box=$('#linerBox');
+  const chips=key=>PAPERS.filter(p=>p.id!=='media').map(p=>`<button class="chip ${I[key]===p.id?'on':''}" data-k="${key}" data-id="${p.id}">${esc(pLabel(p))}</button>`).join('');
+  let html=`<div class="row" style="margin-top:12px">
+    <button class="btn sec" data-m="one" style="${I.mode==='one'?'background:var(--brand);color:#fff':''}">${t.oneSide}</button>
+    <button class="btn sec" data-m="two" style="${I.mode==='two'?'background:var(--brand);color:#fff':''}">${t.twoSide}</button></div>`;
+  if(I.mode==='one'){
+    html+=`<div class="pickline ${I.a?'done':'active'}"><span>${t.pickOne}</span>${I.a?'<span class="tick">✔</span>':''}</div><div class="chips">${chips('a')}</div>`;
+  }else if(I.mode==='two'){
+    html+=`<div class="pickline ${I.a?'done':'active'}"><span>${t.topQ}</span>${I.a?'<span class="tick">✔</span>':''}</div><div class="chips">${chips('a')}</div>
+      <div class="pickline ${I.b?'done':(I.a?'active':'')}"><span>${t.botQ}</span>${I.b?'<span class="tick">✔</span>':''}</div><div class="chips">${chips('b')}</div>`;
+  }
+  box.innerHTML=html;
+  box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+    const m=b.dataset.m;if(I.mode!==m){I.mode=m;I.a=null;I.b=null;}
+    renderLiner();showResult();
+  });
+  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{I[b.dataset.k]=b.dataset.id;renderLiner();showResult();});
+}
+function fmt(n){return(Math.round(n*100)/100).toFixed(2);}
+function showResult(){
+  const t=L(),out=$('#out');if(!out)return;
+  const r=calc();
+  if(!r){out.innerHTML=`<div class="note center">${t.fillAll}</div>`;return;}
+  const s=r.plan;
+  out.innerHTML=`
+    <div class="result"><div>${t.resultH}</div><div class="big">${r.final===null?'—':'৳ '+fmt(r.final)}</div>
+      <table>
+        <tr><td>${t.sheets}</td><td>${s.sheets===1?t.part1:t.part2}</td></tr>
+        <tr><td>${t.sheetSize}</td><td>${fmt(s.len).replace(/\.00$/,'')} × ${fmt(s.wid).replace(/\.00$/,'')}</td></tr>
+        <tr><td>${t.gsmTot}</td><td>${r.totalGsm}</td></tr>
+        <tr><td>${t.perSheet}</td><td>${fmt(r.perSheet)}</td></tr>
+        <tr><td>${t.paperCost}</td><td>${fmt(r.paperCost)}</td></tr>
+        <tr><td>${t.percent}</td><td>${r.pct===null?'—':r.pct+'%'}</td></tr>
+        ${r.final===null?'':`<tr><td>${t.profit}</td><td>${fmt(r.final-r.paperCost)}</td></tr>`}
+      </table>
+    </div>`;
+}
+function vSettings(){
+  const t=L(),m=S.pctMode;
+  app.innerHTML=`
+    <div class="hdr"><h1>${t.settings}</h1><button class="icon-btn" id="bk">${t.back}</button></div>
+    <div class="card"><h2>${t.language}</h2><div class="row">
+      <button class="btn sec" id="lb" style="${S.lang==='bn'?'background:var(--brand);color:#fff':''}">বাংলা</button>
+      <button class="btn sec" id="le" style="${S.lang==='en'?'background:var(--brand);color:#fff':''}">English</button>
+    </div></div>
+    <div class="card"><h2>${t.pctMode}</h2>
+      <button class="bigopt ${m===1?'on':''}" data-m="1">${t.pct1}<span>${t.pct1n}</span></button>
+      <button class="bigopt ${m===2?'on':''}" data-m="2">${t.pct2}<span>${t.pct2n}</span></button>
+      <button class="bigopt ${m===3?'on':''}" data-m="3">${t.pct3}<span>${t.pct3n}</span></button>
+      ${m===2?`<label class="f">${t.pctValue}</label><input type="number" id="fp" inputmode="decimal" value="${S.fixedPct}">`:''}
+    </div>
+    <div class="card"><button class="btn sec" id="rs" style="border-color:var(--warn);color:var(--warn)">${t.reset}</button></div>`;
+  $('#bk').onclick=()=>go('main');
+  $('#lb').onclick=()=>{S.lang='bn';save();vSettings();};
+  $('#le').onclick=()=>{S.lang='en';save();vSettings();};
+  document.querySelectorAll('.bigopt').forEach(b=>b.onclick=()=>{S.pctMode=+b.dataset.m;save();vSettings();});
+  const fp=$('#fp');if(fp)fp.onchange=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){S.fixedPct=v;save();}};
+  $('#rs').onclick=()=>{if(confirm(t.resetQ)){try{localStorage.removeItem(KEY);}catch(e){}S=defaults();I={unit:'in',l:'',w:'',h:'',ply:null,mode:null,a:null,b:null,pct:''};tmp.signup=true;render();}};
+}
+render();
+</script>
+</body>
+</html>

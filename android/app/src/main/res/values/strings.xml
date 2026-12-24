@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">কার্টুন রেট ক্যালকুলেটর</string>
+    <string name="title_activity_main">কার্টুন রেট ক্যালকুলেটর</string>
+    <string name="package_name">com.carton.ratecalculator</string>
+    <string name="custom_url_scheme">com.carton.ratecalculator</string>
+</resources>
