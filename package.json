@@ -1,0 +1,19 @@
+{
+  "name": "carton-rate-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Carton Rate Calculator Android app",
+  "scripts": {
+    "build": "echo \"Static web app - no build step required\"",
+    "android": "npx cap sync android && npx cap open android",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug",
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}

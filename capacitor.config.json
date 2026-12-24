@@ -1,0 +1,6 @@
+{
+  "appId": "com.carton.ratecalculator",
+  "appName": "কার্টুন রেট ক্যালকুলেটর",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
